@@ -207,3 +207,11 @@ def test_phone_provider_selects_when_orchestrator_unset(monkeypatch):
     monkeypatch.setenv("PHONE_PROVIDER", "vapi")
     settings = load_settings()
     assert settings.orchestrator == "vapi"
+
+
+def test_empty_quiet_hours_env_turns_quiet_hours_off(monkeypatch):
+    """An exported empty PHONE_QUIET_HOURS must disable the 21:00-08:00 default."""
+    from hermes_phone.config import load_settings
+
+    monkeypatch.setenv("PHONE_QUIET_HOURS", "")
+    assert load_settings().quiet_hours == ""

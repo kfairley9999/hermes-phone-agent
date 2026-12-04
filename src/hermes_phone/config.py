@@ -52,11 +52,16 @@ def hermes_home() -> Path:
     return Path(os.environ.get("HERMES_HOME", "~/.hermes")).expanduser()
 
 
+_EMPTY_MEANS_OFF = frozenset({"PHONE_QUIET_HOURS"})
+
+
 def _merged_env(home: Path) -> dict[str, str]:
     """Process environment wins over the Hermes dotenv file."""
     merged = load_dotenv_values(home / ".env")
     for key, value in os.environ.items():
-        if value != "":
+        # An empty PHONE_QUIET_HOURS is the documented way to turn quiet hours
+        # off, so it must win over the default and the dotenv file.
+        if value != "" or key in _EMPTY_MEANS_OFF:
             merged[key] = value
     return merged
 
